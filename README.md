@@ -1,6 +1,6 @@
 Mohammed Sameer
 mohammed.sameer@mitwpu.edu.in
-[Video link to be added]
+https://drive.google.com/file/d/1YRdxyvnEZmkE8cl_C7-A6nNawnorx01J/view?usp=drive_link
 Run: python checker.py <pack_dir>
 
 # Ridgeline network quality checker
