@@ -1,0 +1,31 @@
+
+## 1. The visit
+If I only have time for one visit, S04 (Foothills Community Garden) is the clear priority. Unlike S07, which only seems to have a wind speed issue, S04 is giving trouble across two different sensors at the same time, making it a much better use of my trip.
+
+First, the temperature readings started skewing high right after the station was repainted. Second, the rain gauge was recently clogged with leaves and part of a bird's nest, and then mysteriously logged 33.4 mm of rain on a bright, dry day right after it was cleaned out.
+
+When I get on site, I will spend the first 10 minutes checking the radiation shield and the fresh paint job for anything that might be trapping heat. For the next 20 minutes, I will set up a calibrated reference thermometer right next to the sensor to see how far off the readings actually are. After that, I will take 20 minutes to open up, inspect, and run a manual pour test on the rain gauge to see why it triggered after cleaning. Finally, I will use the last 10 minutes to double check that the data logger is recording properly and write up my notes before heading out.
+
+## 2. Least certain call
+The trickiest call I had to make in this dataset was flagging S04's temperature readings from March 16 onward.
+
+On sunny days after the repainting, the temperatures look suspiciously warm, and the bright versus dark temperature residual shifted from -0.2°C to +1.8°C. Even with that jump, I cannot prove with 100% certainty that the paint caused it, as microclimate quirks or normal local weather variations could also be playing a role. If I throw out the entire block of data, I risk deleting perfectly good nighttime readings when solar heating is not an issue. Leaving a calibrated reference thermometer alongside the station for a while is the only way for me to know for sure whether the sensor itself is biased.
+
+## 3. Where the AI was wrong
+A great example of where automated logic falls short happened early on with station S05.
+
+When the first version of the quality control checker ran on the data, it produced 29 separate flags for out of bounds humidity readings. Looking closer at the numbers, there were 506 abnormal readings in total, and 451 of those were physically impossible values over 100% humidity. The early AI output noted that "catching bad numbers isn't the same thing as diagnosing a broken sensor", yet it still split one ongoing episode into dozens of separate flags instead of treating it as a sustained suspected sensor failure. Once the checker was revised to group related anomalies together, those 29 noisy flags came together into a single incident. That shows why spotting individual out of range values is different from understanding the underlying sensor issue.
+
+## 4. Next year
+Managing eight stations by hand is doable, but jumping to 500 stations next year means I have to change how I handle data quality so I do not get buried in alerts.
+
+To make that jump work, I would focus on a few key upgrades to the system. First, I need to automate daily checks so routine checks run on schedule instead of me going through files by hand. I also have to set station specific thresholds because a normal day on the coast looks very different from one up in the mountains, so the rules need to fit each local climate and elevation. Just like with S05, I need to group related flags into single incidents rather than getting spammed with dozens of alerts for one issue. On top of that, I would prioritize alerts by severity so critical issues come first, and track historical baselines to catch sensors that are slowly drifting out of calibration over time. Finally, I want strict audit trails so there is always a clear record of what was flagged or changed and why.
+
+I would also drop or lower the priority of weak, isolated peer comparison alerts that do not have corroborating evidence, since minor differences between nearby stations can easily come from local conditions rather than a real fault. At the same time, I have to be strict about where I draw the line with automation. Even with 500 stations, I would never let the system guess and fix unknown calibration errors, change station coordinates, or make up missing rainfall data without real, reliable evidence from the field.
+
+## 5. By hand
+To check S04's clock against expected daylight timing, I started with the station's installation longitude of -105.146 degrees from stations.csv. Since the standard reference meridian for UTC-7 is -105 degrees, S04 sits 0.146 degrees west of the reference line. Because Earth rotates 15 degrees per hour, each degree equals 4 minutes of solar time. Multiplying 0.146 by 4 gives a longitude offset of 0.584 minutes, or 35.04 seconds after clock noon. For 20 March 2025, I also applied the Equation of Time value of -8.18 minutes, which adds 8 minutes and 10.8 seconds (or 8 minutes and 10.2 seconds as rounded) to standard noon. Adding both shifts onto 12:00:00 puts true solar noon at S04 at roughly 12:08:45 local standard time, which corresponds to 13:08:45 in UTC-6 daylight time or 19:08:45 in UTC.
+
+Knowing this expected solar noon makes it much easier to separate a logger clock error from actual sensor behavior. Because solar radiation and daytime heating naturally peak around true solar noon, I can compare the timestamps of S04's daily sunlight and temperature curves against that 12:08:45 mark. If the daily solar peak consistently appears an hour early or late, or suddenly jumps on a specific date, that points to a logger clock issue such as a wrong time zone setting, a daylight saving mismatch, or clock drift. On the other hand, if the daylight timing lines up properly with expected solar noon, the logger clock is working fine and any abnormal readings are coming from the sensor itself or its surroundings. For example, seeing unusually high temperatures only during sunny hours around solar noon points toward solar heating on the freshly painted radiation shield, whereas a constant offset across both day and night would indicate sensor drift or a hardware fault.
+
+I have pictures of my notebook for the solution
